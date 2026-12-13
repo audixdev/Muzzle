@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/audixdev/Muzzle/actions/workflows/ci.yml"><img src="https://github.com/audixdev/Muzzle/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/audixdev/Muzzle/releases/latest"><img src="https://img.shields.io/github/v/release/audixdev/Muzzle?color=17404F" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MPL--2.0-17404F" alt="License: MPL-2.0"></a>
   <a href="#what-it-changes"><img src="https://img.shields.io/badge/Firefox-162-17404F" alt="Checked against Firefox 162"></a>
   <a href="#nix-and-home-manager"><img src="https://img.shields.io/badge/Nix-flake-17404F" alt="Nix flake"></a>
