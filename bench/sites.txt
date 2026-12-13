@@ -1,0 +1,15 @@
+# One tab per line. Each tab loads the first URL, then the second, so every
+# tab has one page in its back history (that's what the back/forward cache
+# keeps). Public pages that need no login. Lines starting with # are skipped.
+https://en.wikipedia.org/wiki/Firefox https://en.wikipedia.org/wiki/Red_fox
+https://github.com/mozilla-firefox/firefox https://github.com/mozilla-firefox/firefox/issues
+https://developer.mozilla.org/en-US/docs/Web/JavaScript https://developer.mozilla.org/en-US/docs/Web/CSS
+https://www.youtube.com/ https://www.youtube.com/feed/trending
+https://www.reddit.com/r/firefox/ https://www.reddit.com/r/linux/
+https://news.ycombinator.com/ https://news.ycombinator.com/newest
+https://www.bbc.com/news https://www.bbc.com/news/technology
+https://www.theguardian.com/international https://www.theguardian.com/technology
+https://stackoverflow.com/questions https://stackoverflow.com/questions/tagged/javascript
+https://docs.python.org/3/ https://docs.python.org/3/library/index.html
+https://www.openstreetmap.org/ https://www.openstreetmap.org/about
+https://www.imdb.com/chart/top/ https://www.imdb.com/chart/moviemeter/

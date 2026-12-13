@@ -1,0 +1,31 @@
+# Changelog
+
+All notable changes to Muzzle. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions
+follow [Semantic Versioning](https://semver.org/): a major version for
+changes that may break sites or remove a setting people rely on, a minor
+version for new prefs, a patch version for fixes and Firefox updates.
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-13
+
+First release, checked against Firefox 162.
+
+### Added
+- `user.js` with prefs for telemetry, studies, crash reports, sponsored
+  content, search suggestions, Strict tracking protection, HTTPS-Only,
+  prefetching, AI features and memory. Each pref is commented with what it
+  does and what it costs.
+- `user-overrides.example.js` for undoing or extending Muzzle.
+- `scripts/install.sh` and `scripts/uninstall.sh` for Linux, with backups,
+  a clean uninstall that resets Muzzle's prefs, and a full restore.
+- Nix flake with a package and a Home Manager module.
+- CI that checks every pref exists in the current Firefox release (and
+  beta), lints the scripts and runs `nix flake check`.
+- A workflow that drafts a GitHub release with the changes since the last
+  one.
+- Benchmark tools and the results for Firefox 162 in `bench/`.
+
+[Unreleased]: https://github.com/audixdev/Muzzle/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/audixdev/Muzzle/releases/tag/v1.0.0

@@ -1,0 +1,18 @@
+{
+  "_comment": "Memory tweaks under test. Each is measured on its own on top of Muzzle's privacy prefs, against those privacy prefs alone. Only the ones that help go into user.js. Tab unloading only acts under memory pressure, so unload.py tests it separately.",
+  "one-process-per-site": {
+    "dom.ipc.processCount.webIsolated": 1
+  },
+  "bfcache-2": {
+    "browser.sessionhistory.max_total_viewers": 2
+  },
+  "memory-cache-16mb": {
+    "browser.cache.memory.capacity": 16384
+  },
+  "image-cache-256mb": {
+    "image.mem.surfacecache.max_size_kb": 262144
+  },
+  "newtab-preload-off": {
+    "browser.newtab.preload": false
+  }
+}

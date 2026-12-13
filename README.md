@@ -20,10 +20,11 @@
 
 Muzzle is a `user.js` for Firefox. It stops Firefox from talking to
 people you didn't ask it to talk to, turns on the privacy features it ships
-with but leaves off, and trims some memory use where that's measurably
-worth it.
+with but leaves off, and lets Firefox unload tabs when memory runs low.
+That last part is the only memory tweak that clearly earned its place in
+our benchmarks, so it's the only one here.
 
-It's small on purpose: about 50 prefs, each with a comment that says what
+It's small on purpose: 49 prefs, each with a comment that says what
 it does and what it costs you. Every pref was checked against the Firefox
 162 source and in a running Firefox 162, and the ones that no longer exist
 were thrown out. Several popular ones turned out to be dead.
@@ -82,7 +83,7 @@ overrides and anything you merged.
 | HTTPS | HTTPS-Only Mode in all windows. |
 | Prefetching | No link prefetch, DNS prefetch or speculative connections. |
 | AI features | Blocked in AI Controls; chatbot, link-preview key points and suggested tab groups off; the local ML engine off. Translations stays: it runs on your machine. |
-| Memory | See [Benchmarks](#benchmarks). |
+| Memory | Unloads background tabs when the system runs low on memory (off by default on Linux). See [Benchmarks](#benchmarks). |
 
 The details are in the comments in [`user.js`](user.js).
 
@@ -93,6 +94,8 @@ The details are in the comments in [`user.js`](user.js).
   the address bar to relax it for one site.
 - **HTTP-only sites** show a warning page first. You can continue.
 - **No search suggestions** while typing in the address bar.
+- **Unloaded tabs reload** when you click them, and may lose what you
+  typed or where a video was. This only happens when memory runs low.
 - **No AI features** until you pick them one by one in Settings > AI
   Controls.
 - **Crash reports** aren't sent unless you send one by hand.
@@ -118,7 +121,66 @@ changed since. Both make a copy of the current state first.
 If something else manages your `user.js` (the Home Manager module, say),
 turn Muzzle off there and run `scripts/uninstall.sh --prefs-only`.
 
-BENCHMARKS_SECTION
+## Benchmarks
+
+Firefox 162.0 on Linux, 12 tabs of real sites (Wikipedia, GitHub, MDN,
+YouTube, Reddit, Hacker News, BBC, the Guardian, Stack Overflow, Python
+docs, OpenStreetMap, IMDb), a fresh profile per run, runs interleaved.
+Memory is PSS summed over every Firefox process, 20 seconds after the last
+page. The full method, the caveats and the raw CSVs are in
+[`bench/`](bench/).
+
+The budget was 15 minutes, so these are small samples: read them as "no
+worse, a bit better", not as precise figures.
+
+**Stock vs Muzzle, plenty of free memory** (2 runs each)
+
+| | Memory, median | Range | Page load, median |
+|---|---|---|---|
+| Stock | 1864 MB | 1804–1925 MB | 578 ms |
+| Muzzle | 1830 MB | 1800–1858 MB | 462 ms |
+| Difference | −1.9% | | −20% |
+
+The memory difference is within the noise: the ranges overlap. Pages
+loaded faster, mostly because Strict tracking protection doesn't load
+trackers. With two runs, take the exact figure with salt.
+
+**Low memory** (1 run each)
+
+Muzzle turns on unloading background tabs when the system runs low on
+memory, which is off by default on Linux. To test it without crashing the
+test machine, we called the function Firefox's memory watcher calls once
+per tab (details in [`bench/README.md`](bench/README.md#tab-unloading)).
+
+| | Tabs unloaded | Memory before | Memory after | Processes after |
+|---|---|---|---|---|
+| Unloading off (Linux default) | 0 of 12 | 1770 MB | 1500 MB | 20 |
+| Unloading on (Muzzle) | 11 of 12 | 1843 MB | 700 MB | 7 |
+
+That's where Muzzle saves memory: about 800 MB here, when you need it.
+When memory isn't short, Firefox keeps all your tabs as they are.
+
+**Tweaks that didn't make it**
+
+These were each tried once on top of Muzzle's privacy prefs. The run
+without them timed out, so there was nothing clean to compare against,
+and the five landed within 5% of each other, which one run can't tell
+apart from noise. None clearly helped, so none are in `user.js`:
+
+| Tweak | Pref | Memory |
+|---|---|---|
+| One process per site | `dom.ipc.processCount.webIsolated` = 1 | 1747 MB |
+| Smaller back/forward cache | `browser.sessionhistory.max_total_viewers` = 2 | 1720 MB |
+| 16 MB memory cache | `browser.cache.memory.capacity` = 16384 | 1804 MB |
+| 256 MB image cache | `image.mem.surfacecache.max_size_kb` = 262144 | 1806 MB |
+| No preloaded New Tab | `browser.newtab.preload` = false | 1748 MB |
+
+Turning off the spare content process
+(`dom.ipc.processPrelaunch.enabled`) made Firefox stop answering the test
+harness, so it went untested and stays out. Smaller session history and
+less frequent session saving were dropped to fit the time budget. If you
+have an afternoon, the commands to run more rounds are in
+[`bench/README.md`](bench/README.md).
 
 ## Overrides
 
