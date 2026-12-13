@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Firefox removes and renames prefs; check every week against the newest
+  # release, not just when Muzzle changes.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prefs:
+    name: Prefs exist in Firefox ${{ matrix.channel }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - channel: release
+            product: firefox-latest-ssl
+            required: true
+          # Beta is an early warning: it may fail without failing the build.
+          - channel: beta
+            product: firefox-beta-latest-ssl
+            required: false
+    continue-on-error: ${{ !matrix.required }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Firefox ${{ matrix.channel }}
+        run: |
+          curl -fsSL -o firefox.tar "https://download.mozilla.org/?product=${{ matrix.product }}&os=linux64&lang=en-US"
+          mkdir ff && tar -xf firefox.tar -C ff
+          grep -E '^(Milestone|BuildID)=' ff/firefox/platform.ini
+
+      - name: Extract pref names
+        run: tools/extract-pref-names.sh ff/firefox > known-prefs.txt && wc -l known-prefs.txt
+
+      - name: Lint user.js and the overrides example
+        run: python3 tools/lint-prefs.py --known known-prefs.txt
+
+  scripts:
+    name: Install and uninstall scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: shellcheck
+        run: shellcheck -x scripts/*.sh tests/*.sh tools/*.sh
+      - name: Tests
+        run: tests/test-scripts.sh
+
+  nix:
+    name: Nix flake
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - name: nix flake check
+        run: nix flake check -L

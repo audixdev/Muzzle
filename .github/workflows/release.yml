@@ -1,0 +1,109 @@
+name: Draft release
+
+# Makes a draft GitHub release with what changed since the last release.
+# Nothing is published: review the draft on GitHub and publish it yourself.
+#
+# Two ways in:
+#   - push a tag like v1.2.0: drafts the release for that tag
+#   - run it by hand with a version: drafts a release whose tag will be
+#     created on main when you publish it
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to draft, like 1.2.0"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # all history and tags, to find the previous release
+
+      - name: Work out the version
+        id: v
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$GITHUB_REF_NAME"
+          else
+            tag="v${INPUT_VERSION#v}"
+          fi
+          version="${tag#v}"
+          printf '%s' "$version" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$' \
+            || { echo "::error::'$tag' isn't a version like v1.2.0"; exit 1; }
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check user.js and CHANGELOG mention this version
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          grep -qF "// Version: $VERSION," user.js \
+            || { echo "::error::user.js says $(grep -m1 '// Version:' user.js), not $VERSION"; exit 1; }
+          grep -qE "^## \[?$VERSION\]?" CHANGELOG.md \
+            || { echo "::error::CHANGELOG.md has no section for $VERSION"; exit 1; }
+
+      - name: Write the release notes
+        env:
+          TAG: ${{ steps.v.outputs.tag }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          # The newest release tag other than this one.
+          prev=$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -vxF "$TAG" | head -n1 || true)
+          if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            head="$TAG"
+          else
+            head=HEAD
+          fi
+          {
+            # This version's section of CHANGELOG.md, without its heading.
+            awk -v v="$VERSION" '
+              /^## / { if (found) exit; if ($0 ~ "^## \\[?" v "\\]?([^0-9.]|$)") { found = 1; next } }
+              found { print }
+            ' CHANGELOG.md
+            echo
+            if [ -n "$prev" ]; then
+              echo "### Commits since $prev"
+              range="$prev..$head"
+            else
+              echo "### Commits"
+              range="$head"
+            fi
+            echo
+            git log --no-merges --format='- %s (%h)' "$range"
+            echo
+            if [ -n "$prev" ]; then
+              echo "**Full diff:** https://github.com/$GITHUB_REPOSITORY/compare/$prev...$TAG"
+            fi
+          } > notes.md
+          cat notes.md
+
+      - name: Create or update the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.v.outputs.tag }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          assets="user.js user-overrides.example.js"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" != true ]; then
+              echo "::error::$TAG is already published; not touching it"; exit 1
+            fi
+            gh release edit "$TAG" --notes-file notes.md --title "Muzzle $VERSION"
+            # shellcheck disable=SC2086
+            gh release upload "$TAG" $assets --clobber
+          else
+            # shellcheck disable=SC2086
+            gh release create "$TAG" $assets --draft --target "$GITHUB_SHA" \
+              --title "Muzzle $VERSION" --notes-file notes.md
+          fi
+          echo "Draft ready: $(gh release view "$TAG" --json url -q .url)"
