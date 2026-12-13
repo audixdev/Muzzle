@@ -24,7 +24,7 @@ with but leaves off, and lets Firefox unload tabs when memory runs low.
 That last part is the only memory tweak that clearly earned its place in
 our benchmarks, so it's the only one here.
 
-It's small on purpose: 49 prefs, each with a comment that says what
+It's small on purpose: 47 prefs, each with a comment that says what
 it does and what it costs you. Every pref was checked against the Firefox
 162 source and in a running Firefox 162, and the ones that no longer exist
 were thrown out. Several popular ones turned out to be dead.
@@ -75,7 +75,7 @@ overrides and anything you merged.
 | Area | What Muzzle does |
 |---|---|
 | Telemetry | Turns off technical and interaction data, the daily usage ping, the New Tab ping, search-page categorization, and the pings that run on their own schedule. Points the telemetry server at nothing. |
-| Studies | Turns off studies and Normandy, the service that can change prefs remotely. |
+| Studies | Turns off studies. |
 | Crash reports | Stops sending tab crash reports. Crashes still go to `about:crashes`. |
 | Sponsored content | Removes sponsored shortcuts and stories, recommended stories, the weather widget, Firefox Suggest, add-on recommendations and VPN promos. |
 | Search suggestions | Off, including trending searches. |

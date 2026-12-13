@@ -65,13 +65,14 @@ user_pref("browser.search.serpEventTelemetryCategorization.enabled", false);
 
 /*** 2. STUDIES ***********************************************************/
 
-// "Allow Firefox to install and run studies", and Normandy, the service
-// that delivers them and can flip prefs remotely.
+// "Allow Firefox to install and run studies". Nimbus, the system that runs
+// studies, enrolls you only if this and the technical-data upload above
+// are both on, so either one keeps you out. (Normandy, the old study
+// service, is an empty shell in Firefox 162 and gone in 163, so its prefs
+// are left out.)
 // Cost: you won't be enrolled in experiments. Bug fixes and updates still
 // arrive normally.
 user_pref("app.shield.optoutstudies.enabled", false);
-user_pref("app.normandy.enabled", false);
-user_pref("app.normandy.api_url", "");
 
 /*** 3. CRASH REPORTS *****************************************************/
 

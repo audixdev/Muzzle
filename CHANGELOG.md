@@ -26,6 +26,11 @@ First release, checked against Firefox 162.
 - A workflow that drafts a GitHub release with the changes since the last
   one.
 - Benchmark tools and the results for Firefox 162 in `bench/`.
+### Removed
+- `app.normandy.enabled` and `app.normandy.api_url`. Normandy is an empty
+  shell in Firefox 162 and removed in 163 (caught by the beta CI check).
+  Studies stay off through `app.shield.optoutstudies.enabled` and the
+  telemetry upload switch, which Nimbus checks before enrolling anyone.
 
 [Unreleased]: https://github.com/audixdev/Muzzle/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/audixdev/Muzzle/releases/tag/v1.0.0
