@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Hush, the Muzzle fox: hushing, paw to its mouth</title>
+  <defs>
+    <linearGradient id="hh-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA472"/><stop offset="1" stop-color="#E8613F"/></linearGradient>
+    <linearGradient id="hh-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EE7048"/><stop offset="1" stop-color="#C94F35"/></linearGradient>
+    <linearGradient id="hh-cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF5E8"/><stop offset="1" stop-color="#F4DAC3"/></linearGradient>
+  </defs>
+  <clipPath id="hh-tailclip"><path d="M320 466 C404 478 462 414 448 324 Q442 284 418 262 Q408 330 382 378 C366 408 344 428 318 438 Z"/></clipPath>
+  <path d="M320 466 C404 478 462 414 448 324 Q442 284 418 262 Q408 330 382 378 C366 408 344 428 318 438 Z" fill="url(#hh-body)"/>
+  <g clip-path="url(#hh-tailclip)"><path d="M400 322 L420 306 L434 322 L452 300 L480 316 V230 H380 Z" fill="url(#hh-cream)"/></g>  <path d="M178 318 Q150 410 172 474 Q256 500 340 474 Q362 410 334 318 Z" fill="url(#hh-body)"/>
+  <ellipse cx="256" cy="410" rx="52" ry="66" fill="url(#hh-cream)"/>  <ellipse cx="212" cy="482" rx="34" ry="17" fill="#7A3324"/>
+  <ellipse cx="300" cy="482" rx="34" ry="17" fill="#7A3324"/>  <g transform="translate(256 40) scale(.8) translate(-256 0)">
+    <clipPath id="hh-headclip"><path d="M128 70 L206 150 H306 L384 70 Q412 160 398 226 L440 284 L388 294 L410 336 L330 346 Q256 392 182 346 L102 336 L124 294 L72 284 L114 226 Q100 160 128 70 Z"/></clipPath>
+    <path d="M128 70 L206 150 H306 L384 70 Q412 160 398 226 L440 284 L388 294 L410 336 L330 346 Q256 392 182 346 L102 336 L124 294 L72 284 L114 226 Q100 160 128 70 Z" fill="url(#hh-fur)"/>
+    <g clip-path="url(#hh-headclip)"><path d="M40 262 Q140 236 214 290 L256 322 L298 290 Q372 236 472 262 V420 H40 Z" fill="url(#hh-cream)"/></g>
+    <path d="M150 108 L194 152 L156 172 Z M362 108 L318 152 L356 172 Z" fill="#B8432C"/>
+    <path d="M168 232 Q194 250 222 232 M290 232 Q318 250 344 232" fill="none" stroke="#1A2230" stroke-width="14" stroke-linecap="round"/>
+    <path d="M240 278 H272 Q274 284 256 296 Q238 284 240 278 Z" fill="#1A2230" stroke="#1A2230" stroke-width="8" stroke-linejoin="round"/>
+    
+  </g>  <path d="M232 330 C206 352 186 396 192 438 Q198 462 222 458 Q246 452 248 420 C248 384 256 352 272 330 Z" fill="url(#hh-fur)"/>
+  <path d="M230 334 V310 Q230 280 256 280 Q282 280 282 310 V334 Q282 350 256 350 Q230 350 230 334 Z" fill="#7A2E20" opacity=".2" transform="translate(4 7)"/>
+  <path d="M230 334 V310 Q230 280 256 280 Q282 280 282 310 V334 Q282 350 256 350 Q230 350 230 334 Z" fill="url(#hh-fur)"/>
+  <path d="M232 306 Q232 282 256 282 Q280 282 280 306 Q268 313 256 313 Q244 313 232 306 Z" fill="url(#hh-cream)"/>
+  <path d="M248 286 V300 M264 286 V300" stroke="#E2C2A6" stroke-width="5" stroke-linecap="round"/>
+</svg>

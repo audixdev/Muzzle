@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Muzzle</title>
+  <!-- Small-size mark (16-48px): head only, no paw, heavier features. -->
+  <defs>
+    <linearGradient id="mzf-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17404F"/><stop offset="1" stop-color="#0C1C26"/></linearGradient>
+    <linearGradient id="mzf-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA472"/><stop offset="1" stop-color="#E8613F"/></linearGradient>
+    <path id="mzf-head" d="M10 6 L23 18 H41 L54 6 Q58 18 56 28 L61 36 L54 38 L44 47 Q32 56 20 47 L10 38 L3 36 L8 28 Q6 18 10 6 Z"/>
+    <clipPath id="mzf-clip"><use href="#mzf-head"/></clipPath>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#mzf-bg)"/>
+  <use href="#mzf-head" fill="url(#mzf-fur)"/>
+  <g clip-path="url(#mzf-clip)">
+    <path d="M0 35 Q14 31 24 38 L32 44 L40 38 Q50 31 64 35 V64 H0 Z" fill="#FFF1E2"/>
+  </g>
+  <path d="M14 13 L20 19 L15 22 Z M50 13 L44 19 L49 22 Z" fill="#B8432C"/>
+  <path d="M15 29 Q19.5 32.5 24 29 M40 29 Q44.5 32.5 49 29" fill="none" stroke="#1A2230" stroke-width="4" stroke-linecap="round"/>
+  <path d="M28.5 40 H35.5 L32 44 Z" fill="#1A2230" stroke="#1A2230" stroke-width="3" stroke-linejoin="round"/>
+  <rect x=".75" y=".75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="1.5"/>
+</svg>

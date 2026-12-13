@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Hush, the Muzzle fox: alert</title>
+  <defs>
+    <linearGradient id="ha-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA472"/><stop offset="1" stop-color="#E8613F"/></linearGradient>
+    <linearGradient id="ha-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EE7048"/><stop offset="1" stop-color="#C94F35"/></linearGradient>
+    <linearGradient id="ha-cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF5E8"/><stop offset="1" stop-color="#F4DAC3"/></linearGradient>
+  </defs>
+  <clipPath id="ha-tailclip"><path d="M322 462 C392 470 446 400 452 300 Q454 240 430 200 Q412 290 384 350 C368 390 346 420 318 434 Z"/></clipPath>
+  <path d="M322 462 C392 470 446 400 452 300 Q454 240 430 200 Q412 290 384 350 C368 390 346 420 318 434 Z" fill="url(#ha-body)"/>
+  <g clip-path="url(#ha-tailclip)"><path d="M408 270 L428 254 L444 270 L462 248 L490 262 V170 H390 Z" fill="url(#ha-cream)"/></g>  <path d="M178 318 Q150 410 172 474 Q256 500 340 474 Q362 410 334 318 Z" fill="url(#ha-body)"/>
+  <ellipse cx="256" cy="410" rx="52" ry="66" fill="url(#ha-cream)"/>  <ellipse cx="212" cy="482" rx="34" ry="17" fill="#7A3324"/>
+  <ellipse cx="300" cy="482" rx="34" ry="17" fill="#7A3324"/>  <g transform="translate(256 40) scale(.8) translate(-256 0)">
+    <clipPath id="ha-headclip"><path d="M122 36 L206 150 H306 L390 36 Q414 160 398 226 L440 284 L388 294 L410 336 L330 346 Q256 392 182 346 L102 336 L124 294 L72 284 L114 226 Q98 160 122 36 Z"/></clipPath>
+    <path d="M122 36 L206 150 H306 L390 36 Q414 160 398 226 L440 284 L388 294 L410 336 L330 346 Q256 392 182 346 L102 336 L124 294 L72 284 L114 226 Q98 160 122 36 Z" fill="url(#ha-fur)"/>
+    <g clip-path="url(#ha-headclip)"><path d="M40 262 Q140 236 214 290 L256 322 L298 290 Q372 236 472 262 V420 H40 Z" fill="url(#ha-cream)"/></g>
+    <path d="M144 80 L194 152 L156 172 Z M368 80 L318 152 L356 172 Z" fill="#B8432C"/>
+    <ellipse cx="195" cy="232" rx="17" ry="21" fill="#1A2230"/><ellipse cx="317" cy="232" rx="17" ry="21" fill="#1A2230"/><circle cx="201" cy="224" r="6" fill="#FFFFFF"/><circle cx="323" cy="224" r="6" fill="#FFFFFF"/>
+    <path d="M240 278 H272 Q274 284 256 296 Q238 284 240 278 Z" fill="#1A2230" stroke="#1A2230" stroke-width="8" stroke-linejoin="round"/>
+    
+  </g>  <path d="M84 52 L104 74 M64 96 L92 102 M428 52 L408 74 M448 96 L420 102" stroke="#E8613F" stroke-width="9" stroke-linecap="round"/>
+</svg>

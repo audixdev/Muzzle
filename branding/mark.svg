@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <title>Muzzle</title>
+  <defs>
+    <linearGradient id="mz-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17404F"/><stop offset="1" stop-color="#0C1C26"/></linearGradient>
+    <linearGradient id="mz-fur" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA472"/><stop offset="1" stop-color="#E8613F"/></linearGradient>
+    <linearGradient id="mz-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D65A3B"/><stop offset="1" stop-color="#B9452F"/></linearGradient>
+    <linearGradient id="mz-cream" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF5E8"/><stop offset="1" stop-color="#F4DAC3"/></linearGradient>
+    <clipPath id="mz-tile"><rect width="512" height="512" rx="116"/></clipPath>
+    <path id="mz-head" d="M128 70 L206 150 H306 L384 70 Q412 160 398 226 L440 284 L388 294 L410 336 L330 346 Q256 392 182 346 L102 336 L124 294 L72 284 L114 226 Q100 160 128 70 Z"/>
+    <clipPath id="mz-headclip"><use href="#mz-head"/></clipPath>
+    <path id="mz-paw" d="M206 512 V352 Q206 304 256 304 Q306 304 306 352 V512 Z"/>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#mz-bg)"/>
+  <g clip-path="url(#mz-tile)">
+    <path d="M132 372 Q256 336 380 372 L420 512 H92 Z" fill="url(#mz-body)"/>
+    <use href="#mz-head" fill="url(#mz-fur)"/>
+    <g clip-path="url(#mz-headclip)">
+      <path d="M40 262 Q140 236 214 290 L256 322 L298 290 Q372 236 472 262 V420 H40 Z" fill="url(#mz-cream)"/>
+    </g>
+    <path d="M150 108 L194 152 L156 172 Z M362 108 L318 152 L356 172 Z" fill="#B8432C"/>
+    <path d="M168 232 Q194 250 222 232 M290 232 Q318 250 344 232" fill="none" stroke="#1A2230" stroke-width="14" stroke-linecap="round"/>
+    <path d="M240 278 H272 Q274 284 256 296 Q238 284 240 278 Z" fill="#1A2230" stroke="#1A2230" stroke-width="8" stroke-linejoin="round"/>
+    <use href="#mz-paw" fill="#0C1C26" opacity=".35" transform="translate(0 8)"/>
+    <use href="#mz-paw" fill="url(#mz-fur)"/>
+    <path d="M212 352 Q212 310 256 310 Q300 310 300 352 Q300 370 256 372 Q212 370 212 352 Z" fill="url(#mz-cream)"/>
+    <path d="M240 318 V340 M272 318 V340" stroke="#E2C2A6" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <rect x="3" y="3" width="506" height="506" rx="113" fill="none" stroke="#FFFFFF" stroke-opacity=".14" stroke-width="6"/>
+</svg>
