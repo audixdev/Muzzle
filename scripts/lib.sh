@@ -12,11 +12,13 @@ die() { printf 'muzzle: %s\n' "$*" >&2; exit 1; }
 say() { printf '%s\n' "$*"; }
 
 # Directories that can hold profiles.ini. Firefox used ~/.mozilla/firefox
-# for years; newer builds may use the XDG config directory instead.
+# for years; newer builds may use the XDG config directory instead. On
+# macOS it lives under ~/Library/Application Support/Firefox.
 firefox_roots() {
   local seen="" d
   for d in "${MOZ_HOME:-$HOME/.mozilla}/firefox" \
-           "${XDG_CONFIG_HOME:-$HOME/.config}/mozilla/firefox"; do
+           "${XDG_CONFIG_HOME:-$HOME/.config}/mozilla/firefox" \
+           "$HOME/Library/Application Support/Firefox"; do
     [ -f "$d/profiles.ini" ] || continue
     case " $seen " in *" $d "*) continue ;; esac
     seen="$seen $d"

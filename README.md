@@ -54,8 +54,9 @@ git clone https://github.com/audixdev/Muzzle.git
 cd Muzzle && scripts/install.sh
 ```
 
-The script finds your default profile (in `~/.mozilla/firefox` or
-`~/.config/mozilla/firefox`), backs up `prefs.js` and any existing
+The script finds your default profile (in `~/.mozilla/firefox`,
+`~/.config/mozilla/firefox`, or `~/Library/Application Support/Firefox`
+on macOS), backs up `prefs.js` and any existing
 `user.js` to `muzzle-backup/<date>/` inside the profile, then installs.
 Run `scripts/install.sh --list` to see your profiles and `-n NAME` to pick
 one.
