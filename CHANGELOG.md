@@ -8,6 +8,13 @@ version for new prefs, a patch version for fixes and Firefox updates.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-13
+
+### Fixed
+Update installation instructions to include macOS profile path (~/Library/Application Support/Firefox)
+
+### Added
+
 ## [1.0.0] - 2026-12-13
 
 First release, checked against Firefox 162.
@@ -32,5 +39,6 @@ First release, checked against Firefox 162.
   Studies stay off through `app.shield.optoutstudies.enabled` and the
   telemetry upload switch, which Nimbus checks before enrolling anyone.
 
-[Unreleased]: https://github.com/audixdev/Muzzle/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/audixdev/Muzzle/compare/v1.0.1...HEAD
 [1.0.0]: https://github.com/audixdev/Muzzle/releases/tag/v1.0.0
+[1.0.1]: https://github.com/audixdev/Muzzle/releases/tag/v1.0.1
