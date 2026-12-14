@@ -124,6 +124,34 @@ check "prefs-only refuses while user.js has Muzzle" \
 "$repo/scripts/install.sh" -y -n work > /dev/null
 check "-n installs into the named profile" test -f "$root/bbbb.work/user.js"
 
+# 11. --check compares user.js with prefs.js and admin settings.
+work="$root/bbbb.work"
+check "--check needs a prefs.js" sh -c "! '$repo/scripts/install.sh' -n work --check >/dev/null 2>&1"
+sleep 1  # prefs.js must be newer than user.js
+grep '^user_pref(' "$work/user.js" > "$work/prefs.js"
+check "--check passes when prefs.js matches" sh -c "'$repo/scripts/install.sh' -n work --check >/dev/null"
+printf 'user_pref("datareporting.healthreport.uploadEnabled", true);\n' >> "$work/prefs.js"
+out=$("$repo/scripts/install.sh" -n work --check) && rc=0 || rc=$?
+check "--check fails on an overridden pref" test "$rc" = 1
+check "--check names the overridden pref" sh -c "printf '%s' \"\$1\" | grep -q 'datareporting.healthreport.uploadEnabled'" _ "$out"
+check "--check doesn't flag matching prefs" sh -c "! printf '%s' \"\$1\" | grep -q 'toolkit.telemetry.server'" _ "$out"
+# Firefox installed in a fake dir, with a policy and an autoconfig file.
+ff="$work/../firefox-install"
+mkdir -p "$ff/distribution" "$ff/defaults/pref"
+printf '[Compatibility]\nLastPlatformDir=%s\n' "$ff" > "$work/compatibility.ini"
+grep '^user_pref(' "$work/user.js" > "$work/prefs.js"
+printf '{"policies": {"Preferences": {"toolkit.telemetry.unified": {"Value": true, "Status": "locked"}}}}\n' \
+  > "$ff/distribution/policies.json"
+out=$("$repo/scripts/install.sh" -n work --check) && rc=0 || rc=$?
+check "--check fails on a policy pref" test "$rc" = 1
+check "--check names the policy pref" sh -c "printf '%s' \"\$1\" | grep -q '^  toolkit.telemetry.unified'" _ "$out"
+rm "$ff/distribution/policies.json"
+printf 'pref("general.config.filename", "corp.cfg");\n' > "$ff/defaults/pref/autoconfig.js"
+printf '//\nlockPref("toolkit.telemetry.archive.enabled", true);\n' > "$ff/corp.cfg"
+out=$("$repo/scripts/install.sh" -n work --check) && rc=0 || rc=$?
+check "--check finds autoconfig locks" sh -c "printf '%s' \"\$1\" | grep -q 'toolkit.telemetry.archive.enabled'" _ "$out"
+check "--check fails on an autoconfig lock" test "$rc" = 1
+
 if [ "$fails" -gt 0 ]; then
   printf '\n%d check(s) failed\n' "$fails"
   exit 1

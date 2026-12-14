@@ -116,3 +116,56 @@ is_muzzle_userjs() {
 pref_names() {
   sed -n 's/^[[:space:]]*user_pref([[:space:]]*"\([^"]*\)".*/\1/p' "$1" | sort -u
 }
+
+# "name<TAB>value" for every user_pref in a user.js or prefs.js, in file
+# order, with the last value winning as it does in Firefox. Values are kept
+# as written (true, 3, "text"), so they can be compared as strings.
+pref_values() {
+  awk '
+    inblock { if (index($0, "*/")) inblock = 0; next }
+    /^[ \t]*\/\*/ { if (!index($0, "*/")) inblock = 1; next }
+    /^[ \t]*user_pref[ \t]*\([ \t]*"/ {
+      s = $0
+      sub(/^[ \t]*user_pref[ \t]*\([ \t]*"/, "", s)
+      i = index(s, "\""); if (!i) next
+      name = substr(s, 1, i - 1); s = substr(s, i + 1)
+      if (!sub(/^[ \t]*,[ \t]*/, "", s)) next
+      v = ""
+      if (substr(s, 1, 1) == "\"") {
+        # A string: read to the closing quote, stepping over escapes.
+        v = "\""
+        for (j = 2; j <= length(s); j++) {
+          c = substr(s, j, 1); v = v c
+          if (c == "\\") { j++; v = v substr(s, j, 1) }
+          else if (c == "\"") break
+        }
+      } else if (match(s, /^[^ \t),;]+/)) {
+        v = substr(s, 1, RLENGTH)
+      }
+      if (name == "" || v == "") next
+      if (!(name in val)) order[++n] = name
+      val[name] = v
+    }
+    END { for (k = 1; k <= n; k++) printf "%s\t%s\n", order[k], val[order[k]] }
+  ' "$1"
+}
+
+# Files through which an administrator can set or lock prefs for this
+# profile's Firefox, one per line. LastPlatformDir in compatibility.ini is
+# the Firefox install this profile last ran with.
+admin_pref_files() {
+  local dir="" f cfg
+  [ -f "$1/compatibility.ini" ] && dir=$(sed -n 's/^LastPlatformDir=//p' "$1/compatibility.ini" | head -n1)
+  for f in /etc/firefox/policies/policies.json ${dir:+"$dir/distribution/policies.json"}; do
+    [ -f "$f" ] && printf '%s\n' "$f"
+  done
+  [ -n "$dir" ] || return 0
+  # Autoconfig: a defaults/pref/*.js file names a .cfg file next to Firefox
+  # that can lockPref anything.
+  for f in "$dir"/defaults/pref/*.js; do
+    [ -f "$f" ] || continue
+    cfg=$(sed -n 's/.*"general\.config\.filename"[[:space:]]*,[[:space:]]*"\([^"]*\)".*/\1/p' "$f" | head -n1)
+    [ -n "$cfg" ] && [ -f "$dir/$cfg" ] && printf '%s\n' "$dir/$cfg"
+  done
+  return 0
+}

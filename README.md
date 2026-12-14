@@ -72,6 +72,22 @@ To install by hand, copy `user.js` into your profile folder (find it in
 To update, `git pull` and run the install script again. It keeps your
 overrides and anything you merged.
 
+To see whether something has overridden Muzzle, run:
+
+```bash
+scripts/install.sh --check
+```
+
+It compares the prefs in your profile's `user.js` with what Firefox last
+saved in `prefs.js`, and lists any with a different value. A change made
+in Settings or `about:config` lasts until Firefox restarts, when `user.js`
+sets it back. One that's still there after a restart comes from an
+extension. The check also looks at enterprise policies (`policies.json`)
+and autoconfig files and lists the Muzzle prefs they set. Prefs missing
+from `prefs.js` are most likely fine, since Firefox doesn't save prefs that
+are at their default value. It changes nothing, works with Firefox open,
+and exits 1 if it finds an override.
+
 ## What it changes
 
 | Area | What Muzzle does |
@@ -235,7 +251,10 @@ nothing, without telling you. Two tools check for that:
   appears in a Firefox build, plus syntax, duplicates, comments, and that
   nothing touches site isolation, the sandbox, Safe Browsing or updates.
   `tools/extract-pref-names.sh` makes the list from a Firefox folder. CI
-  runs this every week against the current release and beta.
+  runs this every week against the current release and beta. When the
+  beta drops a pref, `tools/beta-issue.sh` opens an issue naming it, about
+  four weeks before that Firefox is released, and closes the issue once
+  the beta knows every pref again.
 - `bench/prefcheck.py --firefox PATH` starts Firefox with `user.js` and
   checks each pref exists, takes effect and differs from the default. It
   also shows what Strict mode switched on and which AI features are

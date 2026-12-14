@@ -8,6 +8,16 @@ version for new prefs, a patch version for fixes and Firefox updates.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-14
+
+### Added
+- `scripts/install.sh --check` lists Muzzle prefs that `prefs.js` shows
+  with a different value (from Settings, `about:config` or an extension),
+  plus those set by enterprise policies or autoconfig.
+- The weekly CI check opens an issue when Firefox beta no longer knows a
+  Muzzle pref, updates it if the list changes, and closes it once the beta
+  knows every pref again.
+
 ## [1.0.1] - 2026-12-13
 
 ### Fixed
@@ -39,6 +49,7 @@ First release, checked against Firefox 162.
   Studies stay off through `app.shield.optoutstudies.enabled` and the
   telemetry upload switch, which Nimbus checks before enrolling anyone.
 
-[Unreleased]: https://github.com/audixdev/Muzzle/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/audixdev/Muzzle/compare/v1.1.0...HEAD
 [1.0.0]: https://github.com/audixdev/Muzzle/releases/tag/v1.0.0
 [1.0.1]: https://github.com/audixdev/Muzzle/releases/tag/v1.0.1
+[1.1.0]: https://github.com/audixdev/Muzzle/releases/tag/v1.1.0

@@ -29,20 +29,40 @@ jobs:
             product: firefox-beta-latest-ssl
             required: false
     continue-on-error: ${{ !matrix.required }}
+    permissions:
+      contents: read
+      issues: write # beta only: tools/beta-issue.sh
     steps:
       - uses: actions/checkout@v4
 
       - name: Download Firefox ${{ matrix.channel }}
+        id: ff
         run: |
           curl -fsSL -o firefox.tar "https://download.mozilla.org/?product=${{ matrix.product }}&os=linux64&lang=en-US"
           mkdir ff && tar -xf firefox.tar -C ff
           grep -E '^(Milestone|BuildID)=' ff/firefox/platform.ini
+          echo "version=$(sed -n 's/^Milestone=//p' ff/firefox/platform.ini)" >> "$GITHUB_OUTPUT"
 
       - name: Extract pref names
         run: tools/extract-pref-names.sh ff/firefox > known-prefs.txt && wc -l known-prefs.txt
 
       - name: Lint user.js and the overrides example
-        run: python3 tools/lint-prefs.py --known known-prefs.txt
+        run: |
+          set -o pipefail
+          python3 tools/lint-prefs.py --known known-prefs.txt | tee lint.txt
+
+      # When the beta drops a pref, open an issue naming it (or update the
+      # open one), and close it once the beta knows every pref again. Only
+      # on main, never for pull requests.
+      - name: Open or update the beta issue
+        if: >-
+          always() && matrix.channel == 'beta'
+          && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+          && hashFiles('lint.txt') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIREFOX_VERSION: ${{ steps.ff.outputs.version }}
+        run: tools/beta-issue.sh lint.txt "$FIREFOX_VERSION"
 
   scripts:
     name: Install and uninstall scripts

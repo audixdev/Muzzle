@@ -2,7 +2,7 @@
 // Private by default. Light by design.
 //
 // https://github.com/audixdev/Muzzle
-// Version: 1.0.1, checked against Firefox 162.
+// Version: 1.1.0, checked against Firefox 162.
 //
 // This Source Code Form is subject to the terms of the Mozilla Public
 // License, v. 2.0. If a copy of the MPL was not distributed with this

@@ -13,7 +13,7 @@
   outputs =
     { self, nixpkgs, home-manager }:
     let
-      version = "1.0.1";
+      version = "1.1.0";
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
 

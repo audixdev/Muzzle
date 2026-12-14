@@ -5,6 +5,7 @@
 #   scripts/install.sh -n NAME    install into the profile called NAME
 #   scripts/install.sh -p DIR     install into the profile directory DIR
 #   scripts/install.sh --list     list profiles
+#   scripts/install.sh --check    report Muzzle prefs something else changed
 #
 # Options:
 #   -o FILE   overrides to append (default: user-overrides.js next to
@@ -23,9 +24,9 @@ repo=$(dirname "$here")
 src="${MUZZLE_USER_JS:-$repo/user.js}"
 overrides=""
 overrides_set=0
-want_dir="" want_name="" mode="" yes=0
+want_dir="" want_name="" mode="" yes=0 check=0
 
-usage() { sed -n '2,17s/^# \{0,1\}//p' "$0"; exit "${1:-0}"; }
+usage() { sed -n '2,18s/^# \{0,1\}//p' "$0"; exit "${1:-0}"; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -36,10 +37,87 @@ while [ $# -gt 0 ]; do
     --replace) mode=replace; shift ;;
     -y|--yes) yes=1; shift ;;
     --list) print_profiles; exit 0 ;;
+    --check) check=1; shift ;;
     -h|--help) usage ;;
     *) say "unknown option: $1" >&2; usage 1 ;;
   esac
 done
+
+# Compare what the installed user.js asks for with what Firefox last saved
+# in prefs.js. Firefox rewrites prefs.js soon after any change, so this
+# works with Firefox open. Exits 1 if anything differs.
+run_check() {
+  local userjs="$PROFILE/user.js" prefs="$PROFILE/prefs.js" report files f hits missing problems=0
+  is_muzzle_userjs "$userjs" || die "Muzzle isn't installed in $PROFILE."
+  [ -f "$prefs" ] || die "no prefs.js in $PROFILE yet. Start Firefox once, then check again."
+
+  say "Profile: $PROFILE"
+  if [ "$prefs" -ot "$userjs" ]; then
+    say "Firefox hasn't saved prefs.js since Muzzle was installed. Start it"
+    say "once for a real answer; until then this compares against the old prefs."
+  fi
+
+  report=$(awk -F'\t' '
+    FNR == NR { want[$1] = $2; order[++n] = $1; next }
+    { have[$1] = $2 }
+    END {
+      for (k = 1; k <= n; k++) {
+        p = order[k]
+        if (!(p in have)) print "missing\t" p
+        else if (have[p] != want[p]) print "changed\t" p "\t" want[p] "\t" have[p]
+      }
+    }' <(pref_values "$userjs") <(pref_values "$prefs"))
+
+  say "Checked $(pref_values "$userjs" | grep -c .) prefs from user.js."
+  if grep -q '^changed' <<< "$report"; then
+    problems=1
+    say ""
+    say "Overridden (prefs.js has a different value than user.js):"
+    printf '%s\n' "$report" | awk -F'\t' '$1 == "changed" {
+      printf "  %s\n      user.js: %s    now: %s\n", $2, $3, $4 }'
+    say "A change made in Settings or about:config lasts until Firefox restarts,"
+    say "when user.js sets it back. One that's still here after a restart comes"
+    say "from an extension or something else that sets prefs at startup."
+  fi
+
+  files=$(admin_pref_files "$PROFILE")
+  while IFS= read -r f; do
+    [ -n "$f" ] || continue
+    hits=$(pref_values "$userjs" | cut -f1 | while IFS= read -r p; do
+      grep -qF "\"$p\"" "$f" && printf '  %s\n' "$p"
+    done || true)
+    say ""
+    say "Administrator settings: $f"
+    if [ -n "$hits" ]; then
+      problems=1
+      say "These Muzzle prefs are set there, and probably locked:"
+      printf '%s\n' "$hits"
+    else
+      say "It names no Muzzle pref, but a policy such as DisableTelemetry"
+      say "can still lock prefs without naming them."
+    fi
+    say "about:policies in Firefox shows what's in effect."
+  done <<< "$files"
+  case "$(uname -s)" in
+    Darwin)
+      for f in "/Library/Managed Preferences/org.mozilla.firefox.plist" \
+               /Library/Preferences/org.mozilla.firefox.plist; do
+        [ -f "$f" ] && { say ""; say "macOS policies are set in $f; see about:policies."; }
+      done ;;
+  esac
+
+  missing=$(grep -c '^missing' <<< "$report" || true)
+  if [ "$missing" -gt 0 ]; then
+    say ""
+    say "Not in prefs.js: $missing. Firefox doesn't save a pref that's at its"
+    say "default value, so these are most likely fine."
+  fi
+  if [ "$problems" = 0 ]; then
+    say ""
+    say "Nothing is overriding Muzzle."
+  fi
+  return "$problems"
+}
 
 [ -f "$src" ] || die "can't find user.js at $src"
 if [ "$overrides_set" = 0 ] && [ -f "$repo/user-overrides.js" ]; then
@@ -48,6 +126,10 @@ fi
 [ -z "$overrides" ] || [ -f "$overrides" ] || die "no such overrides file: $overrides"
 
 pick_profile "$want_dir" "$want_name"
+if [ "$check" = 1 ]; then
+  rc=0; run_check || rc=$?
+  exit "$rc"
+fi
 check_not_running "$PROFILE"
 
 existing="$PROFILE/user.js"
