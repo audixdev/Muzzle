@@ -48,19 +48,26 @@ Close Firefox first. It rewrites its prefs on exit and would undo the
 install.
 
 ```bash
-git clone https://github.com/audixdev/Muzzle.git
+curl -fsSL https://raw.githubusercontent.com/audixdev/Muzzle/main/scripts/install.sh | bash
 ```
 
+That downloads the latest release into a temporary folder and runs the
+install script from there; nothing is left behind but the installed
+`user.js` and its backup. Options go after `bash -s --`, for example:
+
 ```bash
-cd Muzzle && scripts/install.sh
+curl -fsSL https://raw.githubusercontent.com/audixdev/Muzzle/main/scripts/install.sh | bash -s -- --list
 ```
+
+To read the script first, open [`scripts/install.sh`](scripts/install.sh). If you'd rather
+work from a clone, `git clone https://github.com/audixdev/Muzzle.git`
+and run `scripts/install.sh`; every command below works either way.
 
 The script finds your default profile (in `~/.mozilla/firefox`,
 `~/.config/mozilla/firefox`, or `~/Library/Application Support/Firefox`
 on macOS), backs up `prefs.js` and any existing
 `user.js` to `muzzle-backup/<date>/` inside the profile, then installs.
-Run `scripts/install.sh --list` to see your profiles and `-n NAME` to pick
-one.
+Add `--list` to see your profiles and `-n NAME` to pick one.
 
 If the profile already has a `user.js` that isn't Muzzle's, the script
 stops and asks you to choose: `--merge` keeps your prefs after Muzzle's
@@ -69,13 +76,14 @@ stops and asks you to choose: `--merge` keeps your prefs after Muzzle's
 To install by hand, copy `user.js` into your profile folder (find it in
 `about:profiles`) and restart Firefox.
 
-To update, `git pull` and run the install script again. It keeps your
-overrides and anything you merged.
+To update, run the install command again (or `git pull` and
+`scripts/install.sh` in a clone). It keeps your overrides and anything you
+merged.
 
 To see whether something has overridden Muzzle, run:
 
 ```bash
-scripts/install.sh --check
+curl -fsSL https://raw.githubusercontent.com/audixdev/Muzzle/main/scripts/install.sh | bash -s -- --check
 ```
 
 It compares the prefs in your profile's `user.js` with what Firefox last
@@ -123,8 +131,10 @@ The details are in the comments in [`user.js`](user.js).
 ## Undo
 
 ```bash
-scripts/uninstall.sh
+curl -fsSL https://raw.githubusercontent.com/audixdev/Muzzle/main/scripts/uninstall.sh | bash
 ```
+
+(or `scripts/uninstall.sh` in a clone).
 
 Deleting `user.js` isn't enough: Firefox has already copied its values
 into `prefs.js` and keeps them. The uninstall script removes `user.js` and
@@ -132,12 +142,13 @@ resets every pref Muzzle set, plus the ones Strict tracking protection set
 for itself, to Firefox's defaults. Anything else you changed stays. If the
 installer set aside a `user.js` of yours, it comes back.
 
-`scripts/uninstall.sh --restore` instead puts back `prefs.js` and `user.js`
+`--restore` instead puts back `prefs.js` and `user.js`
 exactly as they were before the install. That also undoes any settings you
 changed since. Both make a copy of the current state first.
 
 If something else manages your `user.js` (the Home Manager module, say),
-turn Muzzle off there and run `scripts/uninstall.sh --prefs-only`.
+turn Muzzle off there and run the uninstall command with
+`--prefs-only`.
 
 ## Benchmarks
 
@@ -202,9 +213,11 @@ have an afternoon, the commands to run more rounds are in
 
 ## Overrides
 
-Copy `user-overrides.example.js` to `user-overrides.js` and uncomment what
-you want. The install script appends it after Muzzle, and the last value
-wins. Git ignores the file, so updates never touch it. The example has the
+Copy [`user-overrides.example.js`](user-overrides.example.js) to
+`~/.config/muzzle/user-overrides.js` (or to `user-overrides.js` in a
+clone) and uncomment what you want. The install script appends it after
+Muzzle, and the last value wins. Updates never touch it, and `-o FILE`
+picks a different file. The example has the
 common ones: suggestions back on, Standard tracking protection, a blank
 new tab.
 

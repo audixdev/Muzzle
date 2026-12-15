@@ -8,6 +8,16 @@ version for new prefs, a patch version for fixes and Firefox updates.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-15
+
+### Added
+- One-command install and uninstall without a clone:
+  `curl -fsSL https://raw.githubusercontent.com/audixdev/Muzzle/main/scripts/install.sh | bash`.
+  Piped in, the scripts download the latest release (or `MUZZLE_REF`)
+  into a temporary folder and run from there.
+- The install script also looks for overrides in
+  `~/.config/muzzle/user-overrides.js`.
+
 ## [1.1.0] - 2026-12-14
 
 ### Added
@@ -49,7 +59,8 @@ First release, checked against Firefox 162.
   Studies stay off through `app.shield.optoutstudies.enabled` and the
   telemetry upload switch, which Nimbus checks before enrolling anyone.
 
-[Unreleased]: https://github.com/audixdev/Muzzle/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/audixdev/Muzzle/compare/v1.2.0...HEAD
 [1.0.0]: https://github.com/audixdev/Muzzle/releases/tag/v1.0.0
 [1.0.1]: https://github.com/audixdev/Muzzle/releases/tag/v1.0.1
 [1.1.0]: https://github.com/audixdev/Muzzle/releases/tag/v1.1.0
+[1.2.0]: https://github.com/audixdev/Muzzle/releases/tag/v1.2.0

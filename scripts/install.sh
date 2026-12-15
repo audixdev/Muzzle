@@ -9,12 +9,45 @@
 #
 # Options:
 #   -o FILE   overrides to append (default: user-overrides.js next to
-#             user.js, if it exists)
+#             user.js, else ~/.config/muzzle/user-overrides.js, if one
+#             exists)
 #   --merge   keep an existing non-Muzzle user.js by appending it after
 #             Muzzle, so its values win
 #   --replace replace an existing non-Muzzle user.js (it's backed up)
 #   -y        don't ask for confirmation
 set -euo pipefail
+
+# When run straight from the web (curl ... | bash), there's no checkout to find
+# lib.sh and user.js in. Fetch the latest release (or MUZZLE_REF, a tag or
+# branch) into a temporary directory and run this script from there.
+if [ ! -f "${BASH_SOURCE[0]:-}" ]; then
+  self=install.sh
+  command -v curl >/dev/null || { echo "muzzle: needs curl" >&2; exit 1; }
+  ref="${MUZZLE_REF:-}"
+  if [ -z "$ref" ]; then
+    # /releases/latest redirects to /releases/tag/<tag>.
+    ref=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
+      https://github.com/audixdev/Muzzle/releases/latest) || ref=""
+    ref=${ref##*/}
+    case "$ref" in v[0-9]*) ;; *) echo "muzzle: couldn't find the latest release" >&2; exit 1 ;; esac
+  fi
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  mkdir "$tmp/scripts"
+  for f in scripts/lib.sh scripts/install.sh scripts/uninstall.sh user.js; do
+    curl -fsSL -o "$tmp/$f" "https://raw.githubusercontent.com/audixdev/Muzzle/$ref/$f" \
+      || { echo "muzzle: couldn't download $f from $ref" >&2; exit 1; }
+  done
+  echo "Muzzle $ref"
+  # stdin is this script, so questions go to the terminal instead.
+  rc=0
+  if (: < /dev/tty) 2>/dev/null; then
+    MUZZLE_FROM_WEB=1 bash "$tmp/scripts/$self" "$@" < /dev/tty || rc=$?
+  else
+    MUZZLE_FROM_WEB=1 bash "$tmp/scripts/$self" "$@" < /dev/null || rc=$?
+  fi
+  exit "$rc"
+fi
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=scripts/lib.sh
@@ -26,7 +59,7 @@ overrides=""
 overrides_set=0
 want_dir="" want_name="" mode="" yes=0 check=0
 
-usage() { sed -n '2,18s/^# \{0,1\}//p' "$0"; exit "${1:-0}"; }
+usage() { sed -n '2,19s/^# \{0,1\}//p' "$0"; exit "${1:-0}"; }
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -120,8 +153,10 @@ run_check() {
 }
 
 [ -f "$src" ] || die "can't find user.js at $src"
-if [ "$overrides_set" = 0 ] && [ -f "$repo/user-overrides.js" ]; then
-  overrides="$repo/user-overrides.js"
+if [ "$overrides_set" = 0 ]; then
+  for f in "$repo/user-overrides.js" "${XDG_CONFIG_HOME:-$HOME/.config}/muzzle/user-overrides.js"; do
+    [ -f "$f" ] && { overrides="$f"; break; }
+  done
 fi
 [ -z "$overrides" ] || [ -f "$overrides" ] || die "no such overrides file: $overrides"
 
@@ -144,7 +179,7 @@ say "user.js:   $src"
 [ -z "$overrides" ] || say "Overrides: $overrides"
 if [ "$yes" = 0 ]; then
   printf 'Install Muzzle here? [y/N] '
-  read -r answer
+  read -r answer || answer=""
   case "$answer" in y|Y|yes) ;; *) say "Nothing changed."; exit 0 ;; esac
 fi
 
@@ -180,4 +215,9 @@ tmp=$(mktemp "$PROFILE/.user.js.XXXXXX")
 mv "$tmp" "$existing"
 
 say "Installed. Backup in $backup"
-say "Start Firefox and check about:config, or run scripts/uninstall.sh to undo."
+if [ -n "${MUZZLE_FROM_WEB:-}" ]; then
+  say "Start Firefox and check about:config. To undo:"
+  say "  curl -fsSL https://raw.githubusercontent.com/audixdev/Muzzle/main/scripts/uninstall.sh | bash"
+else
+  say "Start Firefox and check about:config, or run scripts/uninstall.sh to undo."
+fi

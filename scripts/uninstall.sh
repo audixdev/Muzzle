@@ -26,6 +26,38 @@
 #   -y   don't ask for confirmation
 set -euo pipefail
 
+# When run straight from the web (curl ... | bash), there's no checkout to find
+# lib.sh and user.js in. Fetch the latest release (or MUZZLE_REF, a tag or
+# branch) into a temporary directory and run this script from there.
+if [ ! -f "${BASH_SOURCE[0]:-}" ]; then
+  self=uninstall.sh
+  command -v curl >/dev/null || { echo "muzzle: needs curl" >&2; exit 1; }
+  ref="${MUZZLE_REF:-}"
+  if [ -z "$ref" ]; then
+    # /releases/latest redirects to /releases/tag/<tag>.
+    ref=$(curl -fsSLI -o /dev/null -w '%{url_effective}' \
+      https://github.com/audixdev/Muzzle/releases/latest) || ref=""
+    ref=${ref##*/}
+    case "$ref" in v[0-9]*) ;; *) echo "muzzle: couldn't find the latest release" >&2; exit 1 ;; esac
+  fi
+  tmp=$(mktemp -d)
+  trap 'rm -rf "$tmp"' EXIT
+  mkdir "$tmp/scripts"
+  for f in scripts/lib.sh scripts/install.sh scripts/uninstall.sh user.js; do
+    curl -fsSL -o "$tmp/$f" "https://raw.githubusercontent.com/audixdev/Muzzle/$ref/$f" \
+      || { echo "muzzle: couldn't download $f from $ref" >&2; exit 1; }
+  done
+  echo "Muzzle $ref"
+  # stdin is this script, so questions go to the terminal instead.
+  rc=0
+  if (: < /dev/tty) 2>/dev/null; then
+    MUZZLE_FROM_WEB=1 bash "$tmp/scripts/$self" "$@" < /dev/tty || rc=$?
+  else
+    MUZZLE_FROM_WEB=1 bash "$tmp/scripts/$self" "$@" < /dev/null || rc=$?
+  fi
+  exit "$rc"
+fi
+
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=scripts/lib.sh
 . "$here/lib.sh"
@@ -94,7 +126,7 @@ check_not_running "$PROFILE"
 confirm() {
   [ "$yes" = 1 ] && return 0
   printf '%s [y/N] ' "$1"
-  read -r answer
+  read -r answer || answer=""
   case "$answer" in y|Y|yes) return 0 ;; *) say "Nothing changed."; exit 0 ;; esac
 }
 
